@@ -1,0 +1,82 @@
+// NESTED QUERY / SUBQUERY
+
+List books that are currently borrowed (not returned yet)
+
+
+SELECT title
+FROM books
+WHERE book_id IN (
+    SELECT book_id
+    FROM borrows
+    WHERE return_date IS NULL
+);
+
+//JOIN QUERY (for Viva)
+
+Show who borrowed which book, and from whom
+Viva Explanation:
+
+“This query joins borrows, books, and members twice (as lender and borrower) to display complete lending details.”
+
+
+SELECT 
+    br.borrow_id,
+    b.title AS book_title,
+    lender.full_name AS lender_name,
+    borrower.full_name AS borrower_name,
+    br.borrow_date,
+    br.due_date,
+    br.return_date,
+    br.status
+FROM borrows br
+JOIN books b ON br.book_id = b.book_id
+JOIN members lender ON br.lender_id = lender.member_id
+JOIN members borrower ON br.borrower_id = borrower.member_id;
+
+
+//AGGREGATE FUNCTION with GROUP BY
+SELECT 
+    m.member_id,
+    m.full_name,
+    COUNT(br.borrow_id) AS borrow_count
+FROM members m
+LEFT JOIN borrows br ON m.member_id = br.borrower_id
+GROUP BY m.member_id, m.full_name
+ORDER BY borrow_count DESC;
+
+
+
+//function
+SELECT fn_late_fine(5);
+
+//function
+SELECT borrow_id, borrower_id, due_date, return_date,
+       fn_due_status(borrow_id) AS computed_status
+FROM borrows;
+
+// trigger
+➤ Creates a new borrow
+
+➤ Then immediately fetches the newest borrow
+
+➤ Shows return_date and status for verification
+
+INSERT INTO borrows (book_id, lender_id, borrower_id, due_date)
+VALUES (3, 1, 5, '2025-03-10');
+
+SELECT borrow_id, return_date, status 
+FROM borrows ORDER BY borrow_id DESC LIMIT 1;
+
+
+//procedure
+This query checks every borrow record and uses your MySQL function fn_due_status to compute the real-time status of each borrowed book.
+SELECT borrow_id, borrower_id, due_date, return_date,
+       fn_due_status(borrow_id) AS computed_status
+FROM borrows;
+
+
+
+
+
+
+
